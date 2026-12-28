@@ -20,15 +20,15 @@ Hệ thống được kiểm chứng đầy đủ qua **3 cấp độ**: mô ph�
 ## 2. Cấu Trúc Thư Mục Repository
 
 ```text
-SelfCode/
+UART_RX_IP/
 ├── ip_repo/
 │   └── uartrx_ip_1_0/                  # Gói Custom AXI4-Lite Slave IP đóng gói hoàn chỉnh
 │       ├── src/uart_rx_core.vhd        # Lõi thu UART RX (2-FF sync, chia tần 16x, FSM 5 trạng thái)
 │       ├── hdl/uartrx_ip_slave_lite_v1_0_S_AXI.vhd  # Tầng thanh ghi AXI4-Lite & giải mã W1C
 │       ├── hdl/uartrx_ip.vhd           # Top-level Wrapper của IP
 │       └── component.xml               # Metadata đóng gói IP & Customization GUI
-├── SelfProject/                        # Cấp độ 1: Project Vivado mô phỏng riêng lõi uart_rx_core
-│   └── SelfProject.srcs/
+├── uartrx_core_sim/                    # Cấp độ 1: Project Vivado mô phỏng riêng lõi uart_rx_core
+│   └── uartrx_core_sim.srcs/
 │       ├── sources_1/new/uart_rx_core.vhd
 │       └── sim_1/new/uart_rx_core_tb.vhd
 ├── uartrx_vip_sim/                     # Cấp độ 2: Project Vivado mô phỏng IP với AXI Verification IP
@@ -40,10 +40,9 @@ SelfCode/
 │   └── uartrx_mb_arty.srcs/
 │       ├── sources_1/bd/design_1/design_1.bd
 │       └── constrs_1/new/constrain.xdc # Gán chân rx_0 vào Pmod JA1 (PACKAGE_PIN G13, LVCMOS33)
-├── Code_Test_Uart_RX/
+├── uartrx_vitis_sw/
 │   └── uartrx_app/src/main.c           # Phần mềm nhúng C chạy trên MicroBlaze (Vitis 2025.2)
-├── STM32/
-│   └── Test_UARTRX_STM32/              # Firmware STM32F103C8T6 phát chuỗi UART & tạo lỗi Break
+├── stm32_uart_tx_test/                 # Firmware STM32F103C8T6 phát chuỗi UART & tạo lỗi Break
 └── docs/images/                        # Hình ảnh Block Design, Waveform mô phỏng & kết quả thực tế
 ```
 
@@ -63,18 +62,7 @@ Khối `uartrx_ip` được tổ chức theo cấu trúc 3 tầng rõ ràng:
 
 ### 3.2. Máy trạng thái hữu hạn (FSM 5 trạng thái)
 
-```mermaid
-stateDiagram-v2
-    [*] --> ST_IDLE : Reset (rst_n = 0 / soft_rst = 1)
-    ST_IDLE --> ST_START : rx_en = 1 & rx_sync = 0
-    ST_START --> ST_DATA : Đủ 8 sample_tick (giữa Start bit) & rx_sync = 0
-    ST_START --> ST_IDLE : Đủ 8 sample_tick & rx_sync = 1 (nhiễu xung ngắn)
-    ST_DATA --> ST_DATA : Mỗi 16 sample_tick dịch 1 bit (D0..D6, LSB trước)
-    ST_DATA --> ST_STOP : Đủ 16 sample_tick tại bit D7 (bit_cnt = 7)
-    ST_STOP --> ST_IDLE : Đủ 16 sample_tick & rx_sync = 1 (Chốt rx_data, bật rx_valid = 1)
-    ST_STOP --> ST_ERR_RECOVERY : Đủ 16 sample_tick & rx_sync = 0 (Bật frame_err = 1, giữ nguyên rx_data cũ)
-    ST_ERR_RECOVERY --> ST_IDLE : rx_sync = 1 (Đường truyền hồi về mức nghỉ)
-```
+![Sơ đồ khối thuật toán FSM 5 trạng thái của uart_rx_core](docs/images/fsm_uart_rx_core.png)
 
 - **Vai trò của `ST_ERR_RECOVERY`:** Khi xảy ra lỗi khung (Stop bit bị kéo xuống `'0'` hoặc thiết bị phát gửi xung *LIN Break* dài 13 bit `'0'`), thời điểm kiểm tra mới nằm ở **chính giữa** vị trí Stop bit. Nếu quay về `ST_IDLE` ngay lập tức khi đường dây vẫn còn ở mức `'0'`, mạch sẽ nhận nhầm phần đuôi mức `'0'` thành một Start bit giả. Trạng thái `ST_ERR_RECOVERY` giữ cờ `rx_busy = 1` và đợi tới khi `rx_sync = '1'` mới cho phép thu khung kế tiếp.
 
@@ -91,7 +79,7 @@ stateDiagram-v2
 
 ## 4. Kết Quả Mô Phỏng & Thực Nghiệm Phần Cứng
 
-### 4.1. Cấp độ 1 — Mô phỏng RTL độc lập lõi `uart_rx_core` (`SelfProject`)
+### 4.1. Cấp độ 1 — Mô phỏng RTL độc lập lõi `uart_rx_core` (`uartrx_core_sim`)
 Testbench `uart_rx_core_tb.vhd` đặt `baud_div = 2` (`1 sample_tick = 20 ns` → `BIT_PERIOD = 320 ns` ở xung nhịp `100 MHz`):
 - **TEST 1 (Khung hợp lệ):** Phát byte `0xA5` với `Stop bit = 1` → lõi chốt chính xác `rx_data = 0xA5`, bật cờ `rx_valid = 1`, sau đó xóa sạch cờ về `0` khi cấp xung `clr_rx_valid`.
 - **TEST 2 (Khung lỗi Frame):** Phát byte `0x5A` với `Stop bit = 0` → lõi phát hiện lỗi bật cờ `frame_err = 1`, giữ `rx_busy = 1` trong suốt giai đoạn `ST_ERR_RECOVERY` cho tới khi `rx` hồi về `'1'`, đồng thời **bảo toàn nguyên vẹn `rx_data = 0xA5`** trước đó (không ghi đè dữ liệu hỏng) và xóa cờ khi có xung `clr_frame_err`.
@@ -134,18 +122,21 @@ Hệ thống SoC trên Vivado 2025.2 tích hợp vi xử lý mềm **MicroBlaze*
 
 ![Kết quả kiểm thử thực tế trên Vitis 2025.2 và Arty A7](docs/images/kt_uart_rx.jpg)
 
+#### Video Demo Hoạt Động Thực Tế
+- 🎥 **Xem video demo quá trình truyền nhận UART & bắt lỗi `FRAME_ERR` trên board Arty A7 + STM32:** [Xem Video Demo tại đây](PASTE_LINK_VIDEO_VAO_DAY)
+
 ---
 
 ## 5. Hướng Dẫn Chạy Lại Dự Án
 
 1. **Mô phỏng lõi hoặc AXI VIP trên Vivado 2025.2:**
-   - Mở `SelfProject/SelfProject.xpr` (mô phỏng lõi VHDL) hoặc `uartrx_vip_sim/uartrx_vip_sim.xpr` (mô phỏng AXI VIP).
+   - Mở `uartrx_core_sim/uartrx_core_sim.xpr` (mô phỏng lõi VHDL) hoặc `uartrx_vip_sim/uartrx_vip_sim.xpr` (mô phỏng AXI VIP).
    - Chọn **Run Simulation → Run Behavioral Simulation**, nhấn **`F3` (Run All)** để chạy hết kịch bản kiểm thử.
 2. **Tổng hợp phần cứng SoC MicroBlaze (`uartrx_mb_arty`):**
    - Mở `uartrx_mb_arty/uartrx_mb_arty.xpr` trên Vivado 2025.2 (đã trỏ sẵn IP Repository vào `../ip_repo/uartrx_ip_1_0`).
    - Chạy **Generate Bitstream** và **File → Export → Export Hardware (Include bitstream)** nếu muốn xuất lại file `.xsa` (trong repo đã kèm sẵn `uartrx_mb_arty/design_1_wrapper.xsa`).
 3. **Biên dịch & Nạp phần mềm trên Vitis Unified IDE 2025.2:**
-   - Mở workspace tại `Code_Test_Uart_RX/`, tạo **Platform Component** (`uartrx_platform`) từ file `uartrx_mb_arty/design_1_wrapper.xsa` (`standalone` trên `microblaze_0`) rồi bấm **Build**.
+   - Mở workspace tại `uartrx_vitis_sw/`, tạo **Platform Component** (`uartrx_platform`) từ file `uartrx_mb_arty/design_1_wrapper.xsa` (`standalone` trên `microblaze_0`) rồi bấm **Build**.
    - Chọn ứng dụng `uartrx_app` → bấm **Build** → mở Serial Terminal ở **`115200 8N1`** → bấm **Run / Debug**.
 4. **Nạp mạch phát kiểm thử STM32:**
-   - Mở project `STM32/Test_UARTRX_STM32/` bằng **STM32CubeIDE**, biên dịch và nạp xuống kit `STM32F103C8T6`, nối `PA9 → JA1 (G13)` và `GND → JA Pin 5`.
+   - Mở project `stm32_uart_tx_test/` bằng **STM32CubeIDE**, biên dịch và nạp xuống kit `STM32F103C8T6`, nối `PA9 → JA1 (G13)` và `GND → JA Pin 5`.

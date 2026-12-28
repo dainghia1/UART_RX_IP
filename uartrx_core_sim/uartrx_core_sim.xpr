@@ -4,7 +4,7 @@
 <!-- Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.                   -->
 <!-- Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.   -->
 
-<Project Product="Vivado" Version="7" Minor="71" Path="C:/Nghia/Study/TKHTN/SelfCode/SelfProject/SelfProject.xpr">
+<Project Product="Vivado" Version="7" Minor="71" Path="C:/Nghia/Study/TKHTN/SelfCode/uartrx_core_sim/uartrx_core_sim.xpr">
   <DefaultLaunch Dir="$PRUNDIR"/>
   <Configuration>
     <Option Name="Id" Val="e43a19a291e1401fbf64bd1717c33358"/>

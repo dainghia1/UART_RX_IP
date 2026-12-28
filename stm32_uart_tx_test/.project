@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projectDescription>
-	<name>Test_UARTRX_STM32</name>
+	<name>stm32_uart_tx_test</name>
 	<comment></comment>
 	<projects>
 	</projects>

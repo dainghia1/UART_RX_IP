@@ -27,13 +27,12 @@ ip_repo/edit_*
 # =============================================================================
 # 2. AMD Vitis Unified IDE (2025.2 - SDT Flow) Generated & Build Files
 # =============================================================================
-Code_Test_Uart_RX/.rigel_lopper/
-Code_Test_Uart_RX/_ide/
-Code_Test_Uart_RX/logs/
-Code_Test_Uart_RX/.vitisWorkspace.json
-Code_Test_Uart_RX/uartrx_platform/
-Code_Test_Uart_RX/uartrx_app/build/
-Code_Test_Uart_RX/uartrx_app/_ide/
+**/.rigel_lopper/
+**/_ide/
+**/logs/
+**/.vitisWorkspace.json
+**/uartrx_platform/
+**/uartrx_app/build/
 
 **/compile_commands.json
 **/.compile_commands/
@@ -49,9 +48,9 @@ Code_Test_Uart_RX/uartrx_app/_ide/
 # =============================================================================
 # 3. STM32CubeIDE Build Outputs
 # =============================================================================
-STM32/**/Debug/
-STM32/**/Release/
-STM32/**/*.launch
+stm32_uart_tx_test/Debug/
+stm32_uart_tx_test/Release/
+stm32_uart_tx_test/*.launch
 
 # =============================================================================
 # 4. OS & Editor Files

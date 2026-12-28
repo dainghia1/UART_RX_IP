@@ -1,0 +1,622 @@
+\documentclass[12pt,a4paper]{article}
+
+% ===================== GÓI NGÔN NGỮ & FONT TIMES =====================
+\usepackage[utf8]{vietnam}
+\usepackage{mathptmx} % Sử dụng font Times (tương đương Times New Roman theo yêu cầu 1.3.1)
+
+% ===================== CẤU HÌNH TRANG & ĐOẠN VĂN =====================
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.0cm, headheight=30pt]{geometry}
+\usepackage{indentfirst}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{4pt}
+\renewcommand{\baselinestretch}{1.2}
+
+% ===================== TOÁN HỌC, BẢNG BIỂU, HÌNH ẢNH =====================
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+
+% Đường dẫn tìm hình ảnh (tương thích cả biên dịch cục bộ trong report/ lẫn Overleaf)
+\graphicspath{{../docs/images/}{./images/}{./docs/images/}{./}}
+
+% ===================== THUẬT TOÁN & MÃ NGUỒN =====================
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\usepackage{xcolor}
+\usepackage{listings}
+
+\definecolor{codebg}{HTML}{F7F5EE}
+\definecolor{codegreen}{rgb}{0.13,0.54,0.13}
+\definecolor{codegray}{rgb}{0.45,0.45,0.45}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{codeblue}{rgb}{0.0,0.20,0.70}
+
+\lstdefinestyle{reportcode}{
+    backgroundcolor=\color{codebg},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{codeblue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=8pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=4,
+    frame=none
+}
+\lstset{style=reportcode}
+
+% ===================== ĐÁNH SỐ CHỈ MỤC LA MÃ (YÊU CẦU 1.3.2) =====================
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+
+\makeatletter
+\renewcommand{\l@section}{\@dottedtocline{1}{0em}{2.5em}}
+\renewcommand{\l@subsection}{\@dottedtocline{2}{2.5em}{3.3em}}
+\renewcommand{\l@subsubsection}{\@dottedtocline{3}{5.8em}{4.3em}}
+\makeatother
+
+% ===================== HEADER & FOOTER =====================
+\newcommand{\tenmonhoc}{Thiết kế hệ thống nhúng} 
+\newcommand{\tendetai}{Thiết kế IP UART-RX lấy mẫu 16x và phát hiện lỗi khung trên FPGA Arty A7}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Báo cáo \tenmonhoc}
+\rhead{Học viện Kỹ Thuật Mật mã}
+\lfoot{\LaTeX\ by Đỗ Đại Nghĩa}
+\rfoot{Trang \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ===================== HYPERREF =====================
+\usepackage[colorlinks=true, linkcolor=blue, urlcolor=magenta, citecolor=red]{hyperref}
+
+\begin{document}
+\emergencystretch=2em
+
+% =====================================================================
+%                             TRANG BÌA
+% =====================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{0.5cm}
+    {\Large HỌC VIỆN KỸ THUẬT MẬT MÃ\par}
+    \vspace{0.8cm}
+    {\large KHOA ĐIỆN TỬ VI MẠCH\par}
+    \vspace{0.3cm}
+    {\normalsize BỘ MÔN ĐIỆN TỬ MÁY TÍNH\par}
+
+    \vspace{1.2cm}
+    \IfFileExists{images/logo_actvn.png}{%
+        \includegraphics[width=4.2cm]{images/logo_actvn.png}\par
+    }{
+            \vspace{3.8cm}
+    }
+    \vspace{1.5cm}
+
+    \noindent\rule{\textwidth}{1.2pt}\par
+    \vspace{0.5cm}
+    {\huge \bfseries Báo cáo \tenmonhoc \par}
+    \vspace{0.4cm}
+    {\large \bfseries Đề tài: \tendetai \par}
+    \vspace{0.4cm}
+    \noindent\rule{\textwidth}{1.2pt}\par
+
+    \vspace{0.7cm}
+    {\large \bfseries Môn học: \tenmonhoc \par}
+    \vspace{0.8cm}
+
+    \begin{minipage}[t]{0.48\textwidth}
+        \raggedright
+        \textit{Sinh viên thực hiện:}\\
+        Đỗ Đại Nghĩa - DT070234
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \raggedleft
+        \textit{Giảng viên hướng dẫn:}\\
+        ThS. Nguyễn Thanh Ngọc
+    \end{minipage}
+
+    \vfill
+    {\large Ngày 28 tháng 12 năm 2026\par}
+\end{titlepage}
+
+% =====================================================================
+%                              MỤC LỤC
+% =====================================================================
+\newpage
+\setcounter{page}{1}
+\tableofcontents
+\newpage
+
+% =====================================================================
+%                    PHẦN I: TỔNG QUAN VÀ CƠ SỞ LÝ THUYẾT
+% =====================================================================
+\section{Tổng quan và cơ sở lý thuyết}
+
+\subsection{Tổng quan đề tài}
+Trong các hệ thống nhúng hiện đại phát triển trên nền tảng cấu trúc khả trình (SoC FPGA), bên cạnh việc sử dụng các lõi ngoại vi thương mại đóng gói sẵn của nhà sản xuất, nhu cầu tự thiết kế các khối phần cứng chuyên dụng (Custom IP) kết nối trực tiếp vào bus hệ thống của vi xử lý đóng vai trò cốt lõi. Phương pháp đồng thiết kế phần cứng -- phần mềm (Hardware/Software Co-design) cho phép tối ưu hóa tài nguyên logic, đáp ứng chính xác đặc tả thời gian thực ở cấp độ chu kỳ xung nhịp và giảm tải xử lý cho vi xử lý trung tâm.
+
+Đề tài tập trung nghiên cứu, thiết kế ở mức truyền thanh ghi (RTL) bằng ngôn ngữ VHDL và đóng gói hoàn chỉnh khối ngoại vi thu dữ liệu nối tiếp bất đồng bộ uartrx\_ip tuân thủ chuẩn giao tiếp AMBA AXI4-Lite Slave 32-bit. Khối IP được trang bị mạch đồng bộ hai tầng Flip-Flop chống hiện tượng siêu ổn định (Metastability), bộ tạo xung lấy mẫu quá mức 16 lần (16x Oversampling), máy trạng thái hữu hạn 5 trạng thái có khả năng phát hiện lỗi khung truyền (FRAME\_ERR), cơ chế tự phục hồi đường truyền sau xung Break và giao diện xóa cờ trạng thái Write-1-to-Clear (W1C). Thiết kế được kiểm chứng tuần tự qua ba cấp độ trên bộ công cụ AMD Vivado 2025.2 và Vitis Unified IDE 2025.2: mô phỏng RTL độc lập, mô phỏng giao thức bus với AXI Verification IP và triển khai thực nghiệm cùng vi xử lý mềm MicroBlaze trên bo mạch FPGA Digilent Arty A7-35T.
+
+\subsection{Giao thức truyền thông nối tiếp bất đồng bộ UART}
+
+\subsubsection{Cấu trúc khung dữ liệu 8N1}
+Giao thức UART (Universal Asynchronous Receiver/Transmitter) truyền dữ liệu nối tiếp trên một đường dẫn đơn mà không kèm theo tín hiệu xung nhịp đồng bộ giữa bên phát và bên thu. Ở cấu hình chuẩn 8N1 (8 Data bits, No Parity, 1 Stop bit), trạng thái nghỉ (Idle) của đường truyền luôn được duy trì ở mức logic cao ('1'). Một khung truyền hoàn chỉnh bao gồm 10 bit liên tiếp:
+\begin{itemize}
+    \item Bit bắt đầu (Start bit -- 1 bit): Bên phát kéo đường truyền từ mức nghỉ '1' xuống mức '0' trong một chu kỳ bit để báo hiệu khởi đầu khung dữ liệu mới.
+    \item Trường dữ liệu (Data bits -- 8 bit): Gồm 8 bit từ $D_0$ đến $D_7$, được truyền tuần tự theo thứ tự bit có trọng số thấp nhất trước (LSB-first).
+    \item Bit kết thúc (Stop bit -- 1 bit): Bên phát đưa đường truyền trở về mức logic cao ('1') trong ít nhất một chu kỳ bit để xác nhận kết thúc khung hợp lệ và tạo khoảng phân cách trước cạnh xuống của khung kế tiếp.
+\end{itemize}
+
+\subsubsection{Nguyên lý lấy mẫu quá mức 16 lần (16x Oversampling)}
+Do bên phát và bên thu sử dụng hai bộ dao động độc lập, bộ thu không biết trước pha chính xác của các biên chuyển mức trên đường truyền. Nếu lấy mẫu sát biên chuyển bit, sai lệch tần số tích lũy hoặc nhiễu đường dây sẽ dẫn đến đọc sai giá trị logic. Kỹ thuật lấy mẫu quá mức 16 lần giải quyết bài toán này bằng cách tạo ra chuỗi xung lấy mẫu sample\_tick có tần số gấp 16 lần tốc độ Baud danh định.
+
+Gọi $f_{\text{ACLK}}$ là tần số xung nhịp hệ thống cấp cho khối IP và $B$ là tốc độ Baud mục tiêu. Hệ số chia tần nguyên $N_{\text{div}}$ (lưu tại thanh ghi BAUD\_DIV) được xác định theo công thức:
+\begin{equation}
+    N_{\text{div}} = \left\lfloor \frac{f_{\text{ACLK}}}{16 \times B} + 0.5 \right\rfloor
+    \label{eq:baud_div}
+\end{equation}
+
+Tốc độ Baud thực tế $B_{\text{real}}$ của bộ thu được tính bởi:
+\begin{equation}
+    B_{\text{real}} = \frac{f_{\text{ACLK}}}{16 \times N_{\text{div}}}
+    \label{eq:baud_err}
+\end{equation}
+
+Ngay khi phát hiện sườn xuống của Start bit, bộ đếm chia tần được đặt lại về $0$. Bộ thu đếm đúng $8$ xung sample\_tick (tương ứng $\frac{8}{16} = 0.5$ chu kỳ bit) để dịch điểm kiểm tra vào chính giữa Start bit nhằm loại bỏ các xung nhiễu ngắn (False Start). Từ điểm tâm của Start bit, cứ mỗi $16$ xung sample\_tick tiếp theo sẽ định vị chính xác vào tâm điểm ổn định nhất của từng bit dữ liệu $D_0, D_1, \dots, D_7$ và cuối cùng là tâm điểm của Stop bit. Thời điểm lấy mẫu thứ $k$ ($k = 0$ ứng với Start bit, $k = 1 \dots 8$ ứng với $D_0 \dots D_7$, $k = 9$ ứng với Stop bit) tính từ biên xuống đầu khung thỏa mãn:
+\begin{equation}
+    t_{\text{sample}}(k) = (8 + 16k) \times \frac{N_{\text{div}}}{f_{\text{ACLK}}}
+    \label{eq:sample_time}
+\end{equation}
+
+\subsubsection{Lỗi khung (Framing Error) và bài toán đồng bộ miền xung nhịp}
+Lỗi khung (FRAME\_ERR) xảy ra khi tại thời điểm lấy mẫu tâm của Stop bit ($k = 9$), đường truyền không ở mức cao '1' như quy định mà bị giữ ở mức thấp '0'. Hiện tượng này xuất hiện khi tốc độ Baud giữa bên phát và bên thu lệch vượt ngưỡng cho phép, đường truyền vật lý bị chập mức thấp, hoặc thiết bị phát chủ động truyền xung Break (ví dụ khung LIN Break kéo mức '0' liên tục trong 13 chu kỳ bit). Khi phát hiện lỗi khung, một bộ thu chuẩn xác phải hủy bỏ dữ liệu hỏng (không ghi đè lên thanh ghi dữ liệu hợp lệ trước đó), bật cờ cảnh báo lỗi và đặc biệt phải chờ đường truyền phục hồi về mức nghỉ '1' trước khi quay lại trạng thái săn tìm Start bit mới.
+
+Bên cạnh đó, tín hiệu nối tiếp rx đi vào chân vật lý của FPGA là tín hiệu hoàn toàn bất đồng bộ với xung nhịp hệ thống S\_AXI\_ACLK. Nếu đưa trực tiếp rx vào tổ hợp giải mã trạng thái tiếp theo của FSM, vi phạm thời gian thiết lập (Setup time) và thời gian giữ (Hold time) tại Flip-Flop trạng thái sẽ gây ra hiện tượng siêu ổn định (Metastability) làm treo máy trạng thái. Do đó, tín hiệu đầu vào bắt buộc phải đi qua mạch đồng bộ hai tầng Flip-Flop nối tiếp (rx\_ff1 $\rightarrow$ rx\_sync) trước khi cấp cho khối điều khiển.
+
+\subsection{Chuẩn giao tiếp Bus AMBA AXI4-Lite và cơ chế Write-1-to-Clear}
+Giao thức AXI4-Lite là tập con gọn nhẹ của chuẩn bus AMBA AXI4 do ARM đề xuất, chuyên dụng cho việc trao đổi dữ liệu đơn từ (Single-beat transfer, độ dài Burst cố định bằng 1) giữa vi xử lý Master và các thanh ghi ánh xạ bộ nhớ (Memory-Mapped Registers) của ngoại vi Slave \cite{arm_axi4}. Cấu trúc AXI4-Lite tách biệt hoàn toàn giao dịch Ghi và giao dịch Đọc thành 5 kênh độc lập:
+\begin{enumerate}
+    \item Kênh địa chỉ ghi (Write Address -- AW): Truyền địa chỉ thanh ghi đích S\_AXI\_AWADDR từ Master tới Slave.
+    \item Kênh dữ liệu ghi (Write Data -- W): Truyền từ dữ liệu 32-bit S\_AXI\_WDATA kèm mặt nạ byte S\_AXI\_WSTRB.
+    \item Kênh phản hồi ghi (Write Response -- B): Slave trả mã hoàn tất giao dịch S\_AXI\_BRESP về Master.
+    \item Kênh địa chỉ đọc (Read Address -- AR): Truyền địa chỉ thanh ghi cần đọc S\_AXI\_ARADDR.
+    \item Kênh dữ liệu đọc (Read Data -- R): Slave xuất dữ liệu 32-bit S\_AXI\_RDATA và trạng thái đọc S\_AXI\_RRESP.
+\end{enumerate}
+
+Mọi kênh trên AXI4-Lite đều vận hành theo cơ chế bắt tay hai chiều VALID/READY: dữ liệu chỉ được truyền thành công tại sườn lên của S\_AXI\_ACLK khi cả tín hiệu VALID của bên gửi và READY của bên nhận đồng thời ở mức '1'.
+
+Đối với thanh ghi trạng thái (STATUS) chứa các cờ sự kiện phần cứng như RX\_VALID và FRAME\_ERR, thiết kế áp dụng cơ chế Write-1-to-Clear (W1C). Khác với thanh ghi đọc/ghi thông thường vốn dễ gây mất sự kiện khi phần mềm thực hiện chuỗi đọc -- sửa -- ghi (Read-Modify-Write), cơ chế W1C chỉ tạo ra xung xóa một chu kỳ xung nhịp đối với những vị trí bit mà vi xử lý chủ động ghi giá trị '1'; các vị trí bit ghi '0' hoàn toàn không bị tác động.
+
+\subsection{Kiến trúc hệ thống SoC MicroBlaze trên FPGA Artix-7}
+MicroBlaze là vi xử lý mềm kiến trúc RISC 32-bit tối ưu cho các dòng FPGA của AMD/Xilinx. Trong hệ thống nhúng xây dựng trên chip Artix-7 (xc7a35ticsg324-1L), nhân MicroBlaze truy cập bộ nhớ chương trình và dữ liệu cục bộ thông qua giao diện tốc độ cao LMB (Local Memory Bus) nối với khối RAM nội (BRAM), đồng thời giao tiếp với các ngoại vi thông qua cổng M\_AXI\_DP và khối phân phối bus AXI SmartConnect. Hệ thống tích hợp mô-đun gỡ lỗi phần cứng MDM (MicroBlaze Debug Module) qua cáp JTAG và khối AXI Uartlite đóng vai trò kênh xuất dữ liệu giám sát (stdout) lên máy tính.
+
+% =====================================================================
+%        PHẦN II: PHÂN TÍCH, THIẾT KẾ VÀ NGUYÊN LÝ HOẠT ĐỘNG
+% =====================================================================
+\section{Thiết kế và nguyên lý hoạt động của khối uartrx\_ip}
+
+\subsection{Kiến trúc phân cấp của khối IP}
+Khối ngoại vi uartrx\_ip được thiết kế theo mô hình phân cấp ba tầng mô-đun VHDL độc lập nhằm tách bạch logic giao thức bus hệ thống với lõi xử lý tín hiệu nối tiếp:
+\begin{enumerate}
+    \item Tầng vỏ ngoài cùng (uartrx\_ip.vhd): Định nghĩa thực thể mức đỉnh (Top-level Entity) phục vụ đóng gói IP trên Vivado IP Packager, kết nối xuyên suốt tham số cấu hình phần cứng DEFAULT\_BAUD\_DIV cùng cổng tín hiệu vật lý rx xuống tầng giao diện bus.
+    \item Tầng giao diện bus (uartrx\_ip\_slave\_lite\_v1\_0\_S\_AXI.vhd): Thực thi máy trạng thái bắt tay đọc/ghi chuẩn AXI4-Lite 32-bit trên không gian địa chỉ 4-bit (C\_S\_AXI\_ADDR\_WIDTH = 4), quản lý các thanh ghi cấu hình, ghép kênh dữ liệu đọc 32-bit và giải mã tổ hợp tạo xung xóa cờ W1C.
+    \item Tầng lõi xử lý thu (uart\_rx\_core.vhd): Đảm nhận việc đồng bộ tín hiệu rx, chia tần tạo xung lấy mẫu 16 lần, vận hành máy trạng thái hữu hạn 5 trạng thái để dịch dữ liệu, kiểm tra lỗi khung và quản lý các thanh ghi cờ trạng thái.
+\end{enumerate}
+
+Đặc tả chi tiết các tham số cấu hình (Generics) và giao diện tín hiệu vào/ra của khối uartrx\_ip được tổng hợp tại Bảng~\ref{tab:ports}.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|c|c|p{6.8cm}|}
+        \hline
+        Tên tín hiệu / Tham số & Chiều & Độ rộng & Chức năng \\ \hline
+        DEFAULT\_BAUD\_DIV & Generic & Integer & Hệ số chia tần 16x mặc định khi Reset (giá trị mặc định: $54$) \\ \hline
+        C\_S\_AXI\_DATA\_WIDTH & Generic & Integer & Độ rộng bus dữ liệu AXI4-Lite ($32$ bit) \\ \hline
+        C\_S\_AXI\_ADDR\_WIDTH & Generic & Integer & Độ rộng bus địa chỉ AXI4-Lite ($4$ bit cho 4 thanh ghi) \\ \hline
+        s\_axi\_aclk & In & $1$ bit & Xung nhịp hệ thống đồng bộ ($100\text{ MHz}$) \\ \hline
+        s\_axi\_aresetn & In & $1$ bit & Tín hiệu Reset đồng bộ tích cực mức thấp \\ \hline
+        s\_axi\_* & In/Out & Chuẩn AXI & Tập các tín hiệu bắt tay 5 kênh giao diện Slave AXI4-Lite \\ \hline
+        rx & In & $1$ bit & Ngõ vào dữ liệu nối tiếp UART từ chân vật lý bên ngoài FPGA \\ \hline
+    \end{tabular}
+    \caption{Đặc tả tham số và giao diện cổng của khối uartrx\_ip}
+    \label{tab:ports}
+\end{table}
+
+\subsection{Thiết kế bản đồ thanh ghi và mạch giải mã AXI4-Lite}
+Không gian địa chỉ của uartrx\_ip gồm 4 thanh ghi 32-bit được căn chỉnh theo biên từ 4 byte (offset 0x00, 0x04, 0x08 và 0x0C). Do độ rộng bus dữ liệu là 32-bit, hai bit địa chỉ thấp nhất [1:0] dùng cho định địa chỉ từng byte bị lược bỏ; hai bit địa chỉ [3:2] được trích xuất để định danh thanh ghi. Bảng~\ref{tab:regmap} trình bày chi tiết bản đồ thanh ghi của khối IP.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|c|l|c|c|p{6.6cm}|}
+        \hline
+        Offset & Thanh ghi & Truy cập & Giá trị Reset & Mô tả trường bit \\ \hline
+        0x00 & RX\_DATA & RO & 0x00000000 & [7:0]: Byte dữ liệu UART hợp lệ vừa thu được.\newline [31:8]: Dự trữ, luôn đọc về 0. \\ \hline
+        0x04 & STATUS & R / W1C & 0x00000000 & Bit 0 (RX\_VALID): Cờ báo có dữ liệu mới (W1C).\newline Bit 1 (FRAME\_ERR): Cờ báo lỗi Stop bit $= 0$ (W1C).\newline Bit 2 (RX\_BUSY): Cờ báo lõi đang bận thu (RO).\newline [31:3]: Dự trữ, luôn đọc về 0. \\ \hline
+        0x08 & BAUD\_DIV & R/W & 0x00000036 & [15:0]: Hệ số chia tần lấy mẫu 16x (mặc định $54$ ứng với $115200\text{ bps}$ tại $100\text{ MHz}$). \\ \hline
+        0x0C & CTRL & R/W & 0x00000001 & Bit 0 (RX\_EN): Cho phép thu (mặc định $= 1$).\newline Bit 1 (SOFT\_RST): Reset mềm lõi thu UART. \\ \hline
+    \end{tabular}
+    \caption{Bản đồ 4 thanh ghi 32-bit của ngoại vi uartrx\_ip}
+    \label{tab:regmap}
+\end{table}
+
+Trong cấu trúc phần cứng của tầng S\_AXI, bốn thanh ghi được phân chia thành hai nhóm luồng dữ liệu tách biệt:
+\begin{itemize}
+    \item Nhóm thanh ghi cấu hình và điều khiển (BAUD\_DIV, CTRL): Được thực thi trực tiếp bằng hai dãy 32 Flip-Flop slv\_reg2 và slv\_reg3. Tại trạng thái Reset (S\_AXI\_ARESETN = '0'), tiến trình ghi thanh ghi nạp tự động hằng số DEFAULT\_BAUD\_DIV ($54$) vào slv\_reg2 và giá trị 0x00000001 (RX\_EN = '1') vào slv\_reg3. Việc đặt giá trị khởi tạo ngay trong tiến trình ghi thanh ghi (thay vì tiến trình điều khiển trạng thái bắt tay state\_write) đảm bảo mỗi tín hiệu chỉ có một nguồn điều khiển duy nhất, loại bỏ hoàn toàn lỗi xung đột mạng đa nguồn lái (Multi-driven net) trên trình tổng hợp Vivado 2025.2.
+    \item Nhóm thanh ghi dữ liệu thu và trạng thái (RX\_DATA, STATUS): Hai tổ hợp 32-bit reg0\_rx\_data và reg1\_status ghép trực tiếp các ngõ ra từ lõi uart\_rx\_core vào các bit thấp và chèn mức '0' vào các bit cao chưa sử dụng. Bộ chọn kênh đọc đa hợp 4-sang-1 điều hướng trực tiếp reg0\_rx\_data và reg1\_status ra bus S\_AXI\_RDATA, đảm bảo các thao tác ghi nhầm vào địa chỉ 0x00 không thể làm sai lệch dữ liệu thu của phần cứng.
+\end{itemize}
+
+Mạch tạo xung xóa cờ W1C cho thanh ghi STATUS (địa chỉ 0x04, tương ứng mã giải mã mem\_logic = "01") kết hợp mạch ghép kênh đọc trên tầng S\_AXI được thể hiện trong đoạn mã VHDL dưới đây:
+
+\begin{lstlisting}[language=VHDL, caption={Mạch giải mã xung W1C và ghép kênh đọc AXI4-Lite trong tầng S\_AXI}]
+status_w1c_en <= '1' when (S_AXI_WVALID = '1' and axi_wready = '1'
+                           and mem_logic = "01" and S_AXI_WSTRB(0) = '1') else '0';
+clr_rx_valid  <= status_w1c_en and S_AXI_WDATA(0);
+clr_frame_err <= status_w1c_en and S_AXI_WDATA(1);
+
+reg0_rx_data(7 downto 0)                    <= core_rx_data;
+reg0_rx_data(C_S_AXI_DATA_WIDTH-1 downto 8) <= (others => '0');
+
+reg1_status(0)                              <= core_rx_valid;
+reg1_status(1)                              <= core_frame_err;
+reg1_status(2)                              <= core_rx_busy;
+reg1_status(C_S_AXI_DATA_WIDTH-1 downto 3)  <= (others => '0');
+
+S_AXI_RDATA <= reg0_rx_data when (axi_araddr(3 downto 2) = "00") else
+               reg1_status  when (axi_araddr(3 downto 2) = "01") else
+               slv_reg2     when (axi_araddr(3 downto 2) = "10") else
+               slv_reg3     when (axi_araddr(3 downto 2) = "11") else
+               (others => '0');
+\end{lstlisting}
+
+\subsection{Nguyên lý hoạt động và thuật toán của lõi uart\_rx\_core}
+
+\subsubsection{Khối đồng bộ 2-FF và bộ tạo xung lấy mẫu 16x}
+Tiến trình p\_sync chốt tín hiệu rx qua hai tầng Flip-Flop nối tiếp rx\_ff1 và rx\_sync. Khi có tác động Reset cứng (rst\_n = '0') hoặc Reset mềm (soft\_rst = '1'), cả hai Flip-Flop đều được đặt về mức cao '1' nhằm tương thích với mức nghỉ của giao thức UART, ngăn ngừa hiện tượng nhận diện nhầm sườn xuống giả ngay sau thời điểm nhả Reset.
+
+Tiến trình chia tần p\_baud\_gen sử dụng bộ đếm không dấu 16-bit div\_cnt so sánh với giá trị baud\_div. Khi máy trạng thái đang ở ST\_IDLE, div\_cnt luôn được neo ở giá trị $0$ và sample\_tick = '0'. Ngay khi FSM chuyển sang thu khung mới, div\_cnt đếm từ $0$ đến $\text{baud\_div} - 1$ rồi phát một xung sample\_tick = '1' có độ rộng đúng một chu kỳ xung nhịp. Thiết kế tích hợp nhánh bảo vệ điều kiện $\text{unsigned(baud\_div)} \le 1$ để ngăn lỗi tràn số học không dấu khi phần mềm cấu hình hệ số chia nhỏ. Bảng~\ref{tab:baud_err} thể hiện độ chính xác của bộ chia tần tại tần số hệ thống $f_{\text{ACLK}} = 100\text{ MHz}$ theo Công thức~\eqref{eq:baud_div} và~\eqref{eq:baud_err}.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        Tốc độ Baud chuẩn (bps) & Hệ số BAUD\_DIV & Tốc độ Baud thực tế (bps) & Sai số $\varepsilon_{B}$ (\%) \\ \hline
+        $9600$ & $651$ & $9600.61$ & $0.006\%$ \\ \hline
+        $57600$ & $109$ & $57339.45$ & $0.452\%$ \\ \hline
+        $115200$ (Mặc định) & $54$ & $115740.74$ & $0.469\%$ \\ \hline
+        $3125000$ (Mô phỏng nhanh) & $2$ & $3125000.00$ & $0.000\%$ \\ \hline
+    \end{tabular}
+    \caption{Hệ số chia tần 16x và sai số tốc độ Baud ở xung nhịp $100\text{ MHz}$}
+    \label{tab:baud_err}
+\end{table}
+
+Mức sai số $0.469\%$ ở tốc độ $115200\text{ bps}$ nhỏ hơn rất nhiều so với giới hạn dung sai lệch pha tối đa của bộ thu UART 10-bit ($\approx \pm 3\%$), đảm bảo điểm lấy mẫu thứ 10 vẫn nằm trọn trong vùng ổn định của Stop bit.
+
+\subsubsection{Lưu đồ thuật toán và máy trạng thái hữu hạn 5 trạng thái}
+Hoạt động điều khiển trung tâm của lõi uart\_rx\_core được xây dựng trên máy trạng thái hữu hạn đồng bộ 5 trạng thái: ST\_IDLE, ST\_START, ST\_DATA, ST\_STOP và ST\_ERR\_RECOVERY. Sơ đồ khối thuật toán (lưu đồ ASM) của máy trạng thái được trình bày tại Hình~\ref{fig:fsm_core} và mô tả hình thức chi tiết tại Algorithm~\ref{alg:uart_rx_fsm}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=0.76\textheight, keepaspectratio]{fsm_uart_rx_core.png}
+    \caption{Sơ đồ khối thuật toán máy trạng thái 5 trạng thái của lõi uart\_rx\_core}
+    \label{fig:fsm_core}
+\end{figure}
+
+\begin{algorithm}[H]
+\caption{Quy trình lấy mẫu 16x, phát hiện lỗi khung và phục hồi trong uart\_rx\_core}
+\label{alg:uart_rx_fsm}
+\small\renewcommand{\baselinestretch}{1.02}\selectfont
+\begin{algorithmic}[1]
+\Procedure{UartRxCoreStep}{$rx\_sync, sample\_tick, rx\_en, clr\_rx\_valid, clr\_frame\_err$}
+    \If{$clr\_rx\_valid = 1$} $rx\_valid\_reg \gets 0$ \EndIf
+    \If{$clr\_frame\_err = 1$} $frame\_err\_reg \gets 0$ \EndIf
+    \If{$rx\_en = 0$}
+        \State $state \gets \text{ST\_IDLE}$; $tick\_cnt \gets 0$; $bit\_cnt \gets 0$
+        \State \Return
+    \EndIf
+    \If{$state = \text{ST\_IDLE}$}
+        \State $tick\_cnt \gets 0$; $bit\_cnt \gets 0$
+        \If{$rx\_sync = 0$} $state \gets \text{ST\_START}$ \EndIf
+    \ElsIf{$state = \text{ST\_START}$ \textbf{and} $sample\_tick = 1$}
+        \If{$tick\_cnt = 7$}
+            \State $tick\_cnt \gets 0$
+            \If{$rx\_sync = 0$} $state \gets \text{ST\_DATA}$
+            \Else \ $state \gets \text{ST\_IDLE}$ \EndIf
+        \Else \ $tick\_cnt \gets tick\_cnt + 1$
+        \EndIf
+    \ElsIf{$state = \text{ST\_DATA}$ \textbf{and} $sample\_tick = 1$}
+        \If{$tick\_cnt = 15$}
+            \State $tick\_cnt \gets 0$
+            \State $shift\_reg \gets \{rx\_sync,\ shift\_reg[7:1]\}$
+            \If{$bit\_cnt = 7$} $bit\_cnt \gets 0$; $state \gets \text{ST\_STOP}$
+            \Else \ $bit\_cnt \gets bit\_cnt + 1$
+            \EndIf
+        \Else \ $tick\_cnt \gets tick\_cnt + 1$
+        \EndIf
+    \ElsIf{$state = \text{ST\_STOP}$ \textbf{and} $sample\_tick = 1$}
+        \If{$tick\_cnt = 15$}
+            \State $tick\_cnt \gets 0$
+            \If{$rx\_sync = 1$}
+                \State $rx\_data\_reg \gets shift\_reg$; $rx\_valid\_reg \gets 1$; $state \gets \text{ST\_IDLE}$
+            \Else
+                \State $frame\_err\_reg \gets 1$; $state \gets \text{ST\_ERR\_RECOVERY}$
+            \EndIf
+        \Else \ $tick\_cnt \gets tick\_cnt + 1$
+        \EndIf
+    \ElsIf{$state = \text{ST\_ERR\_RECOVERY}$}
+        \If{$rx\_sync = 1$} $state \gets \text{ST\_IDLE}$ \EndIf
+    \EndIf
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+Nguyên lý vận hành cụ thể qua từng trạng thái như sau:
+\begin{enumerate}
+    \item Trạng thái ST\_IDLE: Các bộ đếm div\_cnt, tick\_cnt và bit\_cnt được đặt về $0$, cờ báo bận tổ hợp rx\_busy ở mức '0'. Khi công tắc rx\_en = '1' và xuất hiện mức thấp rx\_sync = '0', FSM chuyển ngay sang ST\_START.
+    \item Trạng thái ST\_START: Cờ rx\_busy bật lên '1'. Bộ đếm tick\_cnt tăng mỗi khi có xung sample\_tick = '1'. Tại xung thứ 8 (tick\_cnt = 7, chính giữa Start bit), mạch kiểm tra lại rx\_sync: nếu vẫn bằng '0' thì xác nhận Start bit hợp lệ và chuyển sang ST\_DATA; ngược lại nếu đã nảy lên '1' thì coi là gai nhiễu và hủy bỏ, quay về ST\_IDLE.
+    \item Trạng thái ST\_DATA: Cứ sau mỗi 16 xung lấy mẫu (tick\_cnt = 15), bit hiện tại trên rx\_sync được dịch phải vào vị trí MSB của thanh ghi dịch 8-bit: shift\_reg <= rx\_sync \& shift\_reg(7 downto 1). Sau 8 lần dịch (bit\_cnt đếm từ $0$ đến $7$), bit đầu tiên $D_0$ nằm đúng tại shift\_reg(0) và bit cuối $D_7$ nằm tại shift\_reg(7), FSM chuyển sang ST\_STOP.
+    \item Trạng thái ST\_STOP: Đếm tiếp 16 xung lấy mẫu (tick\_cnt = 15) để tiến tới tâm điểm của Stop bit:
+    \begin{itemize}
+        \item Nếu rx\_sync = '1': Khung truyền hợp lệ. Giá trị shift\_reg được chốt sang thanh ghi đầu ra rx\_data\_reg, cờ rx\_valid\_reg bật lên '1' và FSM trở về ST\_IDLE.
+        \item Nếu rx\_sync = '0': Xác lập sự kiện lỗi khung. Thanh ghi rx\_data\_reg được giữ nguyên giá trị hợp lệ cũ, cờ frame\_err\_reg bật lên '1' và FSM rẽ nhánh sang ST\_ERR\_RECOVERY.
+    \end{itemize}
+    \item Trạng thái ST\_ERR\_RECOVERY: Tại thời điểm phát hiện Stop bit bị kéo xuống '0', ít nhất nửa chu kỳ cuối của Stop bit (hoặc nhiều chu kỳ bit liên tiếp đối với xung LIN Break) vẫn còn duy trì ở mức thấp. Nếu FSM trở về ST\_IDLE ngay lập tức, mạch sẽ nhận nhầm phần mức thấp còn sót lại này là Start bit của một khung mới và sinh ra chuỗi lỗi dây chuyền. Trạng thái ST\_ERR\_RECOVERY giữ rx\_busy = '1' và khóa bộ thu cho tới khi đường dây thực sự hồi về mức nghỉ rx\_sync = '1'.
+\end{enumerate}
+
+Đặc biệt, trong tiến trình đồng bộ p\_fsm, hai nhánh kiểm tra xóa cờ W1C (clr\_rx\_valid và clr\_frame\_err) được đặt phía trước cấu trúc case state. Theo cơ chế cập nhật tín hiệu tuần tự trong cùng một tiến trình VHDL, nếu vi xử lý gửi lệnh xóa cờ trùng khớp vào đúng chu kỳ xung nhịp mà phần cứng vừa hoàn tất thu một byte mới ở ST\_STOP, phép gán rx\_valid\_reg <= '1' phía sau sẽ được ưu tiên hiệu lực, đảm bảo không bao giờ làm thất lạc thông báo của dữ liệu mới.
+
+\subsection{Đóng gói Custom IP trên Vivado 2025.2}
+Sau khi tổng hợp kiểm tra cú pháp và cấu trúc RTL đạt 0 lỗi, ba tệp mã nguồn VHDL được đóng gói thông qua công cụ Create and Package New IP của Vivado 2025.2:
+\begin{itemize}
+    \item Cả ba tệp uart\_rx\_core.vhd, uartrx\_ip\_slave\_lite\_v1\_0\_S\_AXI.vhd và uartrx\_ip.vhd được hợp nhất vào danh mục VHDL Synthesis và VHDL Simulation trong bước File Groups.
+    \item Tham số DEFAULT\_BAUD\_DIV được xuất từ nhóm tham số ẩn ra giao diện đồ họa Customization GUI, cho phép người thiết kế hệ thống tùy chỉnh hệ số chia mặc định trực tiếp trên sơ đồ Block Design.
+    \item Khối IP được khai báo tương thích với họ chip FPGA Artix-7 và xuất bản vào kho lưu trữ cục bộ ip\_repo/uartrx\_ip\_1\_0.
+\end{itemize}
+
+% =====================================================================
+%              PHẦN III: MÔ PHỎNG VÀ KIỂM CHỨNG THIẾT KẾ
+% =====================================================================
+\section{Mô phỏng và kiểm chứng thiết kế}
+
+\subsection{Thiết lập tham số và kịch bản kiểm thử}
+Để quan sát chi tiết hoạt động lấy mẫu 16 lần ở mức chu kỳ xung nhịp mà không kéo dài thời gian chạy mô phỏng, hệ số chia tần trong cả hai bài kiểm thử mô phỏng được đặt bằng $\text{BAUD\_DIV} = 2$ tại tần số xung nhịp $100\text{ MHz}$ ($T_{\text{clk}} = 10\text{ ns}$). Khi đó, mỗi xung sample\_tick xuất hiện sau $2 \times 10\text{ ns} = 20\text{ ns}$ và chu kỳ một bit truyền dẫn bằng $16 \times 20\text{ ns} = 320\text{ ns}$. Hai kịch bản kiểm thử nối tiếp được áp dụng thống nhất:
+\begin{itemize}
+    \item Kịch bản 1 (Khung truyền chuẩn): Bơm byte dữ liệu 0xA5 ($10100101_2$, thứ tự truyền LSB-first là 1, 0, 1, 0, 0, 1, 0, 1) với Stop bit = '1', kiểm tra dữ liệu thu, cờ RX\_VALID và kiểm chứng thao tác xóa cờ về '0'.
+    \item Kịch bản 2 (Khung lỗi Stop bit): Bơm byte dữ liệu 0x5A ($01011010_2$) nhưng ép Stop bit = '0', kiểm tra việc bật cờ FRAME\_ERR, tính toàn vẹn của thanh ghi dữ liệu cũ (0xA5), trạng thái giữ bận RX\_BUSY trong giai đoạn phục hồi và thao tác xóa cờ lỗi.
+\end{itemize}
+
+\subsection{Mô phỏng RTL độc lập lõi uart\_rx\_core}
+Ở cấp độ thứ nhất (project uartrx\_core\_sim), thực thể uart\_rx\_core được kiểm chứng trực tiếp bằng Testbench VHDL uart\_rx\_core\_tb.vhd trên trình mô phỏng Vivado XSIM. Thủ tục send\_uart\_frame điều khiển tín hiệu nối tiếp rx theo đúng chu kỳ BIT\_PERIOD = 320 ns, đồng thời xuất biến tham chiếu tx\_data lên cửa sổ quan sát sóng. Kết quả dạng sóng thu được thể hiện tại Hình~\ref{fig:wave_core}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{wave_uart_rx_core.jpg}
+    \caption{Giản đồ xung mô phỏng RTL độc lập lõi uart\_rx\_core trên Vivado XSIM}
+    \label{fig:wave_core}
+\end{figure}
+
+Phân tích kết quả trên Hình~\ref{fig:wave_core} cho thấy:
+\begin{itemize}
+    \item Trong nửa đầu mô phỏng (tx\_data = 0xA5), ngay khi đường dây rx chuyển từ '1' xuống '0', cờ rx\_busy lập tức chuyển lên mức '1'. Tại tâm điểm Stop bit (khoảng $3.1\ \mu\text{s}$), do rx = '1' hợp lệ nên thanh ghi đầu ra rx\_data[7:0] cập nhật từ 0x00 sang đúng 0xA5, cờ rx\_valid bật lên '1' và rx\_busy hạ về '0'. Khi Testbench kích xung clr\_rx\_valid rộng một chu kỳ clock, cờ rx\_valid lập tức được xóa về '0'.
+    \item Trong nửa sau mô phỏng (tx\_data = 0x5A, Stop bit = '0'), tại tâm điểm Stop bit (khoảng $6.7\ \mu\text{s}$), lõi phát hiện mức thấp bất thường nên bật cờ frame\_err lên '1'. Đáng chú ý, giá trị trên bus rx\_data[7:0] vẫn bảo toàn nguyên vẹn ở 0xA5 chứ không bị ghi đè bởi khung lỗi 0x5A; đồng thời cờ rx\_busy tiếp tục giữ mức '1' suốt nửa cuối chu kỳ Stop bit lỗi (trạng thái ST\_ERR\_RECOVERY) cho đến khi đường dây rx trở lại mức cao mới hạ xuống '0'. Xung clr\_frame\_err cuối chu kỳ xóa sạch cờ frame\_err về '0'.
+\end{itemize}
+
+\subsection{Mô phỏng giao thức bus với AXI Verification IP}
+Ở cấp độ thứ hai (project uartrx\_vip\_sim), khối IP sau đóng gói uartrx\_ip\_0 được ghép nối với lõi kiểm chứng chuẩn AXI Verification IP (axi\_vip\_0) cấu hình ở chế độ Master AXI4-Lite \cite{amd_axi_vip}, gán địa chỉ cơ sở 0xC000\_0000. Sơ đồ Block Design của môi trường kiểm thử được trình bày tại Hình~\ref{fig:bd_vip}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{bd_uart_rx_vip.jpg}
+    \caption{Sơ đồ Block Design kiểm chứng giao tiếp bus giữa axi\_vip\_0 và uartrx\_ip\_0}
+    \label{fig:bd_vip}
+\end{figure}
+
+Testbench SystemVerilog uartrx\_ip\_tb.sv khởi tạo tác tử master\_agent và thực thi tuần tự các giao dịch bus thực tế thông qua phương thức AXI4LITE\_WRITE\_BURST và AXI4LITE\_READ\_BURST: ghi giá trị 2 vào thanh ghi BAUD\_DIV (0xC000\_0008); phát khung 0xA5 vào chân rx\_0; đọc thanh ghi STATUS (0xC000\_0004) tách cờ rx\_valid; đọc thanh ghi RX\_DATA (0xC000\_0000) vào biến rdata; ghi mã W1C 0x0000\_0001 vào STATUS và đọc kiểm tra lại; tiếp tục phát khung lỗi 0x5A (Stop = 0), đọc bắt cờ frame\_err và xóa W1C bằng giá trị 0x0000\_0002. Giản đồ xung kết quả được thể hiện tại Hình~\ref{fig:wave_vip}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{wave_uart_rx_ip.jpg}
+    \caption{Giản đồ xung kiểm chứng giao dịch đọc/ghi thanh ghi và xóa cờ W1C qua AXI4-Lite}
+    \label{fig:wave_vip}
+\end{figure}
+
+Quan sát Hình~\ref{fig:wave_vip}, toàn bộ các giao dịch AXI4-Lite đều phản hồi mã chuẩn XIL\_AXI\_RESP\_OKAY. Sau khung truyền thứ nhất, cờ rx\_valid đọc qua bus AXI bật lên 1, bus dữ liệu đọc rdata[31:0] thu chính xác từ 32-bit 0x000000A5 và cờ rx\_valid hạ về 0 ngay sau giao dịch ghi W1C vào địa chỉ 0xC000\_0004. Sau khung truyền lỗi thứ hai, cờ frame\_err bật lên 1, rdata[31:0] giữ nguyên 0x000000A5 và cờ lỗi được xóa sạch về 0 sau giao dịch ghi W1C 0x02, khẳng định tầng giao tiếp thanh ghi AXI4-Lite hoạt động hoàn toàn chính xác.
+
+% =====================================================================
+%      PHẦN IV: TÍCH HỢP HỆ THỐNG SOC VÀ THỰC NGHIỆM PHẦN CỨNG
+% =====================================================================
+\section{Tích hợp hệ thống SoC MicroBlaze và thực nghiệm trên Arty A7}
+
+\subsection{Thiết kế phần cứng hệ thống SoC trên bo mạch Arty A7-35T}
+Ở cấp độ tích hợp hệ thống (project uartrx\_mb\_arty), khối uartrx\_ip\_0 được đưa vào kiến trúc SoC hoàn chỉnh trên chip FPGA Artix-7 xc7a35ticsg324-1L của bo mạch Digilent Arty A7-35T \cite{digilent_arty}. Sơ đồ Block Design toàn hệ thống trên Vivado 2025.2 được thể hiện tại Hình~\ref{fig:bd_mb}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{bd_uart_rx_mb.jpg}
+    \caption{Sơ đồ Block Design hệ thống SoC MicroBlaze tích hợp uartrx\_ip\_0 trên Arty A7-35T}
+    \label{fig:bd_mb}
+\end{figure}
+
+Cấu trúc phần cứng hệ thống bao gồm các thành phần chính:
+\begin{itemize}
+    \item Khối tạo xung nhịp và đồng bộ Reset (clk\_wiz\_0, rst\_clk\_wiz\_0\_100M): Nhận xung nhịp thạch anh $100\text{ MHz}$ trên bo mạch (sys\_clock, chân E3) để cấp xung đồng bộ $100\text{ MHz}$ cho toàn hệ thống. Tín hiệu Reset đầu vào được cấu hình ở chế độ tích cực mức thấp (ACTIVE\_LOW) tương thích với nút nhấn CK\_RST (chân C2) của bo mạch Arty A7.
+    \item Vi xử lý mềm microblaze\_0 và bộ nhớ cục bộ: Cấu hình 64 KB bộ nhớ lệnh và dữ liệu BRAM qua bus LMB (0x0000\_0000 -- 0x0000\_FFFF), kết nối với khối gỡ lỗi JTAG mdm\_1.
+    \item Khối liên kết bus axi\_smc (AXI SmartConnect): Phân phối giao dịch từ cổng M\_AXI\_DP của MicroBlaze tới hai ngoại vi Slave gồm axi\_uartlite\_0 và uartrx\_ip\_0.
+    \item Khối axi\_uartlite\_0: Cấu hình tốc độ $115200\text{ bps}$ (8N1), nối với giao diện cầu USB-UART tích hợp trên bo mạch (chân D10/A9) để xuất dữ liệu giám sát từ hàm xil\_printf lên máy tính.
+    \item Khối ngoại vi tự thiết kế uartrx\_ip\_0: Giữ tham số mặc định DEFAULT\_BAUD\_DIV = 54 ($115200\text{ bps}$), mở chân đầu vào rx\_0 ra cổng mở rộng Pmod JA1 (chân vật lý G13, chuẩn điện áp LVCMOS33 $3.3\text{ V}$) thông qua tệp ràng buộc constrain.xdc.
+\end{itemize}
+
+Bảng phân bổ không gian địa chỉ bộ nhớ của vi xử lý MicroBlaze được trình bày tại Bảng~\ref{tab:addr_map}.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|c|c|}
+        \hline
+        Khối phần cứng & Giao diện Slave & Địa chỉ cơ sở & Kích thước vùng nhớ \\ \hline
+        dlmb\_bram\_if\_cntlr & SLMB (Data) & 0x0000\_0000 & $64\text{ KB}$ \\ \hline
+        ilmb\_bram\_if\_cntlr & SLMB (Instruction) & 0x0000\_0000 & $64\text{ KB}$ \\ \hline
+        axi\_uartlite\_0 & S\_AXI & 0x4060\_0000 & $64\text{ KB}$ \\ \hline
+        uartrx\_ip\_0 (Custom IP) & S\_AXI & 0x44A0\_0000 & $64\text{ KB}$ \\ \hline
+    \end{tabular}
+    \caption{Bảng phân bổ không gian địa chỉ hệ thống SoC MicroBlaze}
+    \label{tab:addr_map}
+\end{table}
+
+\subsection{Thiết kế phần mềm nhúng và mô hình kiểm thử liên vi điều khiển}
+Để kiểm chứng hoạt động của uartrx\_ip trong điều kiện tín hiệu vật lý thực tế (có sai số dao động nội giữa hai chip độc lập và có nhiễu đường dây), hệ thống sử dụng một bo mạch vi điều khiển rời STM32F103C8T6 đóng vai trò nguồn phát khung UART chuẩn kết hợp chèn xung lỗi khung định kỳ vào cổng Pmod JA của Arty A7-35T. Sơ đồ đấu nối tín hiệu vật lý giữa hai bo mạch được mô tả tại Bảng~\ref{tab:pin_conn}.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{4.6cm}|p{5.2cm}|p{4.7cm}|}
+        \hline
+        Bo mạch phát STM32F103C8T6 & Bo mạch thu FPGA Arty A7-35T & Vai trò tín hiệu \\ \hline
+        Chân PA9 (USART1\_TX, $3.3\text{ V}$) & Cổng Pmod JA1 -- Pin 1 (Chân FPGA G13) & Đường truyền nối tiếp UART rx\_0 \\ \hline
+        Chân GND & Cổng Pmod JA -- Pin 5 (GND) & Đường tham chiếu điện áp chung \\ \hline
+    \end{tabular}
+    \caption{Sơ đồ đấu nối phần cứng giữa STM32F103C8T6 và Arty A7-35T}
+    \label{tab:pin_conn}
+\end{table}
+
+\subsubsection{Thuật toán phát dữ liệu và tạo lỗi khung trên STM32F103C8T6}
+Khối USART1 của STM32F103C8T6 được cấu hình ở tốc độ $115200\text{ bps}$, khung truyền 8N1. Quy trình phát kiểm thử vận hành liên tục theo Algorithm~\ref{alg:stm32_tx}: mỗi chu kỳ $1000\text{ ms}$ phát chuỗi 12 ký tự ASCII "Hello FPGA\textbackslash r\textbackslash n"; cứ sau mỗi 5 chu kỳ phát hợp lệ, vi điều khiển kích hoạt hàm phần cứng HAL\_LIN\_SendBreak(\&huart1) kéo chân PA9 xuống mức logic '0' liên tục trong 13 chu kỳ bit ($\approx 112.8\ \mu\text{s}$) để tạo điều kiện lỗi Stop bit thực tế trên đường truyền.
+
+\begin{algorithm}[H]
+\caption{Quy trình phát khung dữ liệu chuẩn và chèn xung LIN Break trên STM32F103C8T6}
+\label{alg:stm32_tx}
+\begin{algorithmic}[1]
+\Procedure{Stm32UartTestTransmitter}{}
+    \State Khởi tạo USART1 ở chế độ 115200 bps, 8N1 trên chân PA9
+    \State $msg \gets \text{"Hello FPGA\textbackslash r\textbackslash n"}$; \ $cnt \gets 0$
+    \While{true}
+        \State \Call{HAL\_UART\_Transmit}{$huart1, msg, 12$}
+        \State \Call{HAL\_Delay}{$1000$}
+        \State $cnt \gets cnt + 1$
+        \If{$cnt = 5$}
+            \State $cnt \gets 0$
+            \State \Call{HAL\_LIN\_SendBreak}{$huart1$}
+            \State \Call{HAL\_Delay}{$1000$}
+        \EndIf
+    \EndWhile
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{Phần mềm giám sát và thu nhận trên Vitis Unified IDE 2025.2}
+Từ tệp phần cứng design\_1\_wrapper.xsa, môi trường Vitis Unified IDE 2025.2 khởi tạo thành phần uartrx\_platform theo luồng System Device Tree (SDT) và biên dịch ứng dụng C chạy trần (Standalone) uartrx\_app trên nhân microblaze\_0. Chương trình truy cập trực tiếp 4 thanh ghi của uartrx\_ip\_0 tại địa chỉ cơ sở XPAR\_UARTRX\_IP\_0\_BASEADDR (0x44A00000) thông qua hai hàm truy xuất I/O mức thấp Xil\_In32 và Xil\_Out32 theo Algorithm~\ref{alg:mb_poll} và mã nguồn thực thi dưới đây.
+
+\begin{algorithm}[H]
+\caption{Quy trình kiểm tra thanh ghi, thu dữ liệu và xóa cờ W1C trên MicroBlaze}
+\label{alg:mb_poll}
+\begin{algorithmic}[1]
+\Procedure{MicroBlazeUartRxMonitor}{}
+    \State Đọc và xuất giá trị mặc định sau Reset của BAUD\_DIV, CTRL, STATUS
+    \State Ghi REG\_BAUD\_DIV $\gets 54$, REG\_CTRL $\gets 0\text{x}01$
+    \State Ghi REG\_STATUS $\gets (\text{STATUS\_RX\_VALID} \mid \text{STATUS\_FRAME\_ERR})$
+    \While{true}
+        \State $status \gets \Call{Xil\_In32}{\text{REG\_STATUS}}$
+        \If{$(status \ \& \ \text{STATUS\_FRAME\_ERR}) \neq 0$}
+            \State Xuất cảnh báo lỗi khung và mã $status$ qua xil\_printf
+            \State \Call{Xil\_Out32}{\text{REG\_STATUS}, \text{STATUS\_FRAME\_ERR}}
+        \EndIf
+        \If{$(status \ \& \ \text{STATUS\_RX\_VALID}) \neq 0$}
+            \State $rx\_byte \gets \Call{Xil\_In32}{\text{REG\_RX\_DATA}} \ \& \ 0\text{xFF}$
+            \State Xuất mã Hex và ký tự ASCII của $rx\_byte$ qua xil\_printf
+            \State \Call{Xil\_Out32}{\text{REG\_STATUS}, \text{STATUS\_RX\_VALID}}
+        \EndIf
+    \EndWhile
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\begin{lstlisting}[language=C, caption={Đoạn mã C truy xuất thanh ghi AXI4-Lite của uartrx\_ip trên Vitis 2025.2}]
+#define UARTRX_BASE      XPAR_UARTRX_IP_0_BASEADDR
+#define REG_RX_DATA      (UARTRX_BASE + 0U)
+#define REG_STATUS       (UARTRX_BASE + 4U)
+#define REG_BAUD_DIV     (UARTRX_BASE + 8U)
+#define REG_CTRL         (UARTRX_BASE + 12U)
+
+#define STATUS_RX_VALID  1U
+#define STATUS_FRAME_ERR 2U
+#define STATUS_RX_BUSY   4U
+
+while (1) {
+    status = Xil_In32(REG_STATUS);
+
+    if (status & STATUS_FRAME_ERR) {
+        xil_printf("[ERR] Phat hien FRAME_ERR (Stop bit = 0)! STATUS = 0x%02X\r\n", status);
+        Xil_Out32(REG_STATUS, STATUS_FRAME_ERR);
+    }
+
+    if (status & STATUS_RX_VALID) {
+        rx_byte = Xil_In32(REG_RX_DATA) & 0xFFU;
+        if (rx_byte >= 32U && rx_byte <= 126U) {
+            xil_printf("[RX] Byte = 0x%02X ('%c')\r\n", rx_byte, (char)rx_byte);
+        } else {
+            xil_printf("[RX] Byte = 0x%02X\r\n", rx_byte);
+        }
+        Xil_Out32(REG_STATUS, STATUS_RX_VALID);
+    }
+}
+\end{lstlisting}
+
+\subsection{Kết quả thực nghiệm và đánh giá}
+Sau khi nạp tệp cấu hình Bitstream xuống FPGA Artix-7 và nạp tệp thực thi uartrx\_app.elf vào bộ nhớ BRAM của MicroBlaze, kết quả giám sát thời gian thực thu được trên cửa sổ Terminal COM10 (FTDI) ở tốc độ $115200\text{ bps}$ được ghi nhận tại Hình~\ref{fig:hw_test}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{kt_uart_rx.jpg}
+    \caption{Kết quả chạy thực nghiệm hệ thống trên Vitis Unified IDE 2025.2 và bo mạch Arty A7-35T}
+    \label{fig:hw_test}
+\end{figure}
+
+Từ kết quả thực nghiệm tại Hình~\ref{fig:hw_test} và kiểm tra trực tiếp vùng nhớ ngoại vi qua công cụ gỡ lỗi phần cứng XSDB (mrd 0x44a00000 4), các chỉ tiêu thiết kế được đánh giá cụ thể như sau:
+\begin{enumerate}
+    \item Khởi tạo thanh ghi AXI4-Lite chuẩn xác: Ngay sau khi Reset, vi xử lý đọc chính xác giá trị phần cứng mặc định BAUD\_DIV = 54 (0x36) và CTRL = 0x01 (RX\_EN = 1).
+    \item Giải mã dữ liệu thực tế ổn định: Khối uartrx\_ip đồng bộ pha và giải mã chính xác các ký tự ASCII từ dòng bit $115200\text{ bps}$ do STM32F103C8T6 phát sang (như 0x48 ứng với ký tự 'H', 0x47 ứng với ký tự 'G'). Việc chỉ hiển thị một số ký tự đại diện trong mỗi cụm 12 byte phát liền kề xuất phát từ đặc tính phần cứng không dùng bộ đệm FIFO: trong khi STM32 truyền liên tiếp mỗi ký tự chỉ mất $86.8\ \mu\text{s}$, lệnh xil\_printf xuất chuỗi thông báo dài 24 ký tự ra axi\_uartlite\_0 (bộ đệm phát 16 byte) làm vi xử lý phải chờ khoảng $0.7\text{ ms}$ trước khi quay lại vòng lặp đọc byte kế tiếp.
+    \item Phát hiện lỗi khung và xác nhận hoạt động của trạng thái ST\_ERR\_RECOVERY: Đúng định kỳ sau mỗi 5 đợt truyền hợp lệ, khi STM32 phát xung LIN Break 13 bit mức thấp, hệ thống bắt chính xác sự kiện lỗi và in thông báo [ERR] Phat hien FRAME\_ERR (Stop bit = 0)! STATUS = 0x06. Giá trị STATUS = 0x06 ($0110_2 = 0\text{x}04 \mid 0\text{x}02$) phản ánh đồng thời hai cờ FRAME\_ERR = 1 và RX\_BUSY = 1: do vi xử lý MicroBlaze hoạt động ở xung nhịp $100\text{ MHz}$, lệnh đọc REG\_STATUS diễn ra ngay tại thời điểm bit thứ $9.5$ khi cờ lỗi vừa bật, trong khi lõi uart\_rx\_core vẫn đang neo tại trạng thái ST\_ERR\_RECOVERY chờ $3.5$ chu kỳ bit mức thấp còn lại của xung Break kết thúc. Nhờ cơ chế khóa chờ này, mỗi xung Break dài 13 bit chỉ sinh ra duy nhất một thông báo lỗi khung, không gây lỗi giả dây chuyền và hệ thống tự động phục hồi thu bình thường ngay ở chu kỳ truyền kế tiếp sau lệnh xóa cờ W1C.
+\end{enumerate}
+
+% =====================================================================
+%               PHẦN V: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+% =====================================================================
+\section{Kết luận và hướng phát triển}
+
+\subsection{Kết luận}
+Đề tài đã hoàn thành trọn vẹn quy trình thiết kế, kiểm chứng và tích hợp hệ thống cho khối ngoại vi thu nối tiếp tùy biến uartrx\_ip trên nền tảng FPGA Artix-7 với các kết quả đạt được gồm:
+\begin{itemize}
+    \item Thiết kế thành công ở mức RTL bằng VHDL lõi thu uart\_rx\_core tích hợp mạch đồng bộ 2-FF, bộ chia xung lấy mẫu quá mức 16 lần có cấu hình động hệ số chia và máy trạng thái hữu hạn 5 trạng thái phát hiện lỗi khung kèm trạng thái phục hồi ST\_ERR\_RECOVERY.
+    \item Xây dựng hoàn chỉnh tầng giao tiếp AMBA AXI4-Lite Slave 32-bit với bản đồ 4 thanh ghi chuẩn hóa (RX\_DATA, STATUS, BAUD\_DIV, CTRL), hỗ trợ cơ chế xóa cờ phần cứng Write-1-to-Clear an toàn và đóng gói thành công khối IP có giao diện tùy biến trên Vivado 2025.2.
+    \item Kiểm chứng đạt độ tin cậy 100\% qua cả hai cấp độ mô phỏng dạng sóng (RTL độc lập và giao thức bus với AXI Verification IP) cũng như triển khai thực nghiệm thành công hệ thống SoC MicroBlaze trên bo mạch Arty A7-35T giao tiếp thời gian thực với vi điều khiển STM32F103C8T6 trên Vitis Unified IDE 2025.2.
+\end{itemize}
+
+\subsection{Hướng phát triển}
+Từ kết quả phân tích thực nghiệm, khối uartrx\_ip có thể được mở rộng nâng cấp theo các hướng sau để trở thành bộ ngoại vi công nghiệp hoàn chỉnh:
+\begin{enumerate}
+    \item Tích hợp bộ đệm phần cứng RX FIFO (16 hoặc 64 byte): Tách tốc độ đến của luồng bit nối tiếp khỏi tốc độ đọc của vi xử lý, khắc phục triệt để hiện tượng trôi ký tự khi CPU bận xử lý chuỗi lệnh in dài mà chưa kịp đọc thanh ghi đơn byte.
+    \item Bổ sung ngõ ra yêu cầu ngắt (irq): Cho phép kích hoạt ngắt phần cứng tới khối AXI Interrupt Controller ngay khi có dữ liệu mới hoặc phát hiện lỗi khung, giải phóng tài nguyên vi xử lý khỏi vòng lặp hỏi vòng (Polling).
+    \item Mở rộng kiểm tra lỗi và chiều phát UART TX: Bổ sung cấu hình kiểm tra bit chẵn lẻ (PARITY\_ERR), cờ báo ghi đè (OVERRUN\_ERR) và ghép nối thêm lõi phát nối tiếp để tạo thành khối IP thu phát song công hoàn chỉnh (Full-duplex UART Transceiver).
+\end{enumerate}
+
+% =====================================================================
+%                     TÀI LIỆU THAM KHẢO & PHỤ LỤC
+% =====================================================================
+\newpage
+\phantomsection
+\addcontentsline{toc}{section}{Tài liệu}
+\bibliographystyle{plain}
+\bibliography{ref/ref}
+
+\end{document}

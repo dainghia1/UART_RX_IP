@@ -43,7 +43,7 @@ UART_RX_IP/
 ├── uartrx_vitis_sw/
 │   └── uartrx_app/src/main.c           # Phần mềm nhúng C chạy trên MicroBlaze (Vitis 2025.2)
 ├── stm32_uart_tx_test/                 # Firmware STM32F103C8T6 phát chuỗi UART & tạo lỗi Break
-└── docs/images/                        # Hình ảnh Block Design, Waveform mô phỏng & kết quả thực tế
+└── report/images/                        # Hình ảnh Block Design, Waveform mô phỏng & kết quả thực tế
 ```
 
 ---
@@ -64,7 +64,7 @@ Khối `uartrx_ip` được tổ chức theo cấu trúc 3 tầng rõ ràng:
 
 ### 3.2. Máy trạng thái hữu hạn (FSM 5 trạng thái)
 
-![Sơ đồ khối thuật toán FSM 5 trạng thái của uart_rx_core](docs/images/fsm_uart_rx_core.png)
+![Sơ đồ khối thuật toán FSM 5 trạng thái của uart_rx_core](report/images/fsm_uart_rx_core.png)
 
 - **Vai trò của `ST_ERR_RECOVERY`:** Khi xảy ra lỗi khung (Stop bit bị kéo xuống `'0'` hoặc thiết bị phát gửi xung *LIN Break* dài 13 bit `'0'`), thời điểm kiểm tra mới nằm ở **chính giữa** vị trí Stop bit. Nếu quay về `ST_IDLE` ngay lập tức khi đường dây vẫn còn ở mức `'0'`, mạch sẽ nhận nhầm phần đuôi mức `'0'` thành một Start bit giả. Trạng thái `ST_ERR_RECOVERY` giữ cờ `rx_busy = 1` và đợi tới khi `rx_sync = '1'` mới cho phép thu khung kế tiếp.
 
@@ -86,28 +86,28 @@ Testbench `uart_rx_core_tb.vhd` đặt `baud_div = 2` (`1 sample_tick = 20 ns` �
 - **TEST 1 (Khung hợp lệ):** Phát byte `0xA5` với `Stop bit = 1` → lõi chốt chính xác `rx_data = 0xA5`, bật cờ `rx_valid = 1`, sau đó xóa sạch cờ về `0` khi cấp xung `clr_rx_valid`.
 - **TEST 2 (Khung lỗi Frame):** Phát byte `0x5A` với `Stop bit = 0` → lõi phát hiện lỗi bật cờ `frame_err = 1`, giữ `rx_busy = 1` trong suốt giai đoạn `ST_ERR_RECOVERY` cho tới khi `rx` hồi về `'1'`, đồng thời **bảo toàn nguyên vẹn `rx_data = 0xA5`** trước đó (không ghi đè dữ liệu hỏng) và xóa cờ khi có xung `clr_frame_err`.
 
-![Waveform mô phỏng lõi uart_rx_core](docs/images/wave_uart_rx_core.jpg)
+![Waveform mô phỏng lõi uart_rx_core](report/images/wave_uart_rx_core.jpg)
 
 ---
 
 ### 4.2. Cấp độ 2 — Mô phỏng giao thức bus với AXI Verification IP (`uartrx_vip_sim`)
 Khối `uartrx_ip_0` (gán địa chỉ `0xC000_0000`) được nối trực tiếp với `AXI Verification IP` cấu hình ở chế độ **AXI4-Lite Master**:
 
-![Block Design kiểm thử với AXI VIP](docs/images/bd_uart_rx_vip.jpg)
+![Block Design kiểm thử với AXI VIP](report/images/bd_uart_rx_vip.jpg)
 
 Testbench SystemVerilog `uartrx_ip_tb.sv` sử dụng API `AXI4LITE_WRITE_BURST` và `AXI4LITE_READ_BURST`:
 1. Ghi `BAUD_DIV = 2` xuống địa chỉ `0xC000_0008`.
 2. Bơm khung `0xA5` (`Stop = 1`) vào chân `rx_0` → đọc `STATUS` (`0xC000_0004`) xác nhận `rx_valid = 1`, đọc `RX_DATA` (`0xC000_0000`) thu về `rdata = 0x000000A5`, ghi W1C `0x01` vào `STATUS` xóa `rx_valid = 0`.
 3. Bơm khung lỗi `0x5A` (`Stop = 0`) → đọc `STATUS` xác nhận bật `frame_err = 1` (`rdata` vẫn giữ `0x000000A5`), ghi W1C `0x02` vào `STATUS` xóa sạch `frame_err = 0`.
 
-![Waveform mô phỏng AXI VIP](docs/images/wave_uart_rx_ip.jpg)
+![Waveform mô phỏng AXI VIP](report/images/wave_uart_rx_ip.jpg)
 
 ---
 
 ### 4.3. Cấp độ 3 — Kiểm thử phần cứng thực tế trên Arty A7-35T & STM32F103C8T6
 Hệ thống SoC trên Vivado 2025.2 tích hợp vi xử lý mềm **MicroBlaze** (64 KB Local BRAM), **Clocking Wizard** (`100 MHz`, `Reset Active Low`), **AXI Uartlite** (`115200 bps` xuất log qua cáp USB-UART lên PC), và khối **`uartrx_ip_0`** tại địa chỉ cơ sở `0x44A0_0000`:
 
-![Block Design hệ thống MicroBlaze trên Arty A7](docs/images/bd_uart_rx_mb.jpg)
+![Block Design hệ thống MicroBlaze trên Arty A7](report/images/bd_uart_rx_mb.jpg)
 
 #### Sơ đồ đấu nối phần cứng giữa STM32F103C8T6 và Arty A7-35T
 | Kit phát STM32F103C8T6 | Board FPGA Arty A7-35T (Cổng Pmod `JA`) | Ghi chú |
@@ -122,7 +122,7 @@ Hệ thống SoC trên Vivado 2025.2 tích hợp vi xử lý mềm **MicroBlaze*
   2. Vòng lặp Polling đọc `REG_STATUS` (`0x44A0_0004`), thu và hiển thị các ký tự từ `REG_RX_DATA` (`0x44A0_0000`) lên cổng `COM10 (FTDI)` ở tốc độ `115200 bps`, đồng thời xóa cờ `RX_VALID` bằng cơ chế W1C.
   3. Đúng mỗi chu kỳ phát xung Break thứ 5, phần cứng bắt chính xác lỗi Stop bit `= 0` và báo `[ERR] Phat hien FRAME_ERR (Stop bit = 0)! STATUS = 0x06` (`0x06 = 0x04 [RX_BUSY đang ở ST_ERR_RECOVERY chờ kết thúc xung Break] | 0x02 [FRAME_ERR]`), sau đó xóa cờ W1C và tự động phục hồi thu bình thường ở các chu kỳ kế tiếp.
 
-![Kết quả kiểm thử thực tế trên Vitis 2025.2 và Arty A7](docs/images/kt_uart_rx.jpg)
+![Kết quả kiểm thử thực tế trên Vitis 2025.2 và Arty A7](report/images/kt_uart_rx.jpg)
 
 #### Video Demo Hoạt Động Thực Tế
 - 🎥 **Xem video demo quá trình truyền nhận UART & bắt lỗi `FRAME_ERR` trên board Arty A7 + STM32:** [Xem Video Demo tại đây](https://drive.google.com/file/d/1Lr37G9tgeRtuGvtXoPTPkWovTz28_G7d/view?usp=sharing)

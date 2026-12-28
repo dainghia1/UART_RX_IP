@@ -43,7 +43,10 @@ UART_RX_IP/
 ├── uartrx_vitis_sw/
 │   └── uartrx_app/src/main.c           # Phần mềm nhúng C chạy trên MicroBlaze (Vitis 2025.2)
 ├── stm32_uart_tx_test/                 # Firmware STM32F103C8T6 phát chuỗi UART & tạo lỗi Break
-└── report/images/                        # Hình ảnh Block Design, Waveform mô phỏng & kết quả thực tế
+└── report/                             # Thư mục báo cáo latex
+│   └──images/                          # Hình ảnh Block Design, Waveform mô phỏng & kết quả thực tế
+│   └──main.tex                         # Mã nguồn báo cáo latex hoàn chỉnh
+│   └──UART_RX_IP.pdf                   # File pdf báo cáo
 ```
 
 ---

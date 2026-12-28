@@ -1,0 +1,61 @@
+# =============================================================================
+# 1. Xilinx / AMD Vivado (2025.2) Generated & Temporary Files
+# =============================================================================
+*.cache/
+*.gen/
+*.hw/
+*.ioplanning/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.tmp/
+*.srcs/utils_1/
+
+.Xil/
+NA/
+ip_repo/edit_*
+
+*.jou
+*.log
+*.str
+*.pb
+*.wdb
+*.dcp
+*.rpt
+*.otti
+
+# =============================================================================
+# 2. AMD Vitis Unified IDE (2025.2 - SDT Flow) Generated & Build Files
+# =============================================================================
+Code_Test_Uart_RX/.rigel_lopper/
+Code_Test_Uart_RX/_ide/
+Code_Test_Uart_RX/logs/
+Code_Test_Uart_RX/.vitisWorkspace.json
+Code_Test_Uart_RX/uartrx_platform/
+Code_Test_Uart_RX/uartrx_app/build/
+Code_Test_Uart_RX/uartrx_app/_ide/
+
+**/compile_commands.json
+**/.compile_commands/
+**/.clangd/
+
+*.o
+*.d
+*.elf
+*.elf.size
+*.lock
+*.pdi
+
+# =============================================================================
+# 3. STM32CubeIDE Build Outputs
+# =============================================================================
+STM32/**/Debug/
+STM32/**/Release/
+STM32/**/*.launch
+
+# =============================================================================
+# 4. OS & Editor Files
+# =============================================================================
+.DS_Store
+Thumbs.db
+.vscode/

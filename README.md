@@ -57,7 +57,9 @@ Khối `uartrx_ip` được tổ chức theo cấu trúc 3 tầng rõ ràng:
 3. **`uart_rx_core.vhd` (UART Receiver Core):**
    - **Đồng bộ 2-FF (`rx_ff1` → `rx_sync`):** Chống hiện tượng *Metastability* khi đưa tín hiệu `rx` bất đồng bộ từ chân ngoài vào miền xung nhịp `S_AXI_ACLK` (`100 MHz`); mặc định reset về mức nghỉ `'1'`.
    - **Bộ tạo xung lấy mẫu 16× (`sample_tick`):** Đếm hệ số chia `BAUD_DIV` theo công thức:
-     $$\text{BAUD\_DIV} = \left\lfloor \frac{f_{\text{ACLK}}}{16 \times \text{Baudrate}} \right\rfloor$$
+
+     $$\text{BAUD}\rule{0.4em}{0.5pt}\text{DIV} = \left\lfloor \frac{f_{\text{ACLK}}}{16 \times \text{Baudrate}} \right\rfloor$$
+
      Với $f_{\text{ACLK}} = 100\text{ MHz}$ và $\text{Baudrate} = 115200\text{ bps}$, giá trị mặc định là `DEFAULT_BAUD_DIV = 54` (tốc độ thực tế `115741 bps`, sai số chỉ `+0.47%`). Bộ đếm `div_cnt` luôn được giữ ở `0` tại `ST_IDLE` để căn pha chính xác ngay khi phát hiện cạnh xuống Start bit.
 
 ### 3.2. Máy trạng thái hữu hạn (FSM 5 trạng thái)

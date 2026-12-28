@@ -123,7 +123,7 @@ Hệ thống SoC trên Vivado 2025.2 tích hợp vi xử lý mềm **MicroBlaze*
 ![Kết quả kiểm thử thực tế trên Vitis 2025.2 và Arty A7](docs/images/kt_uart_rx.jpg)
 
 #### Video Demo Hoạt Động Thực Tế
-- 🎥 **Xem video demo quá trình truyền nhận UART & bắt lỗi `FRAME_ERR` trên board Arty A7 + STM32:** [Xem Video Demo tại đây](PASTE_LINK_VIDEO_VAO_DAY)
+- 🎥 **Xem video demo quá trình truyền nhận UART & bắt lỗi `FRAME_ERR` trên board Arty A7 + STM32:** [Xem Video Demo tại đây](https://drive.google.com/file/d/1Lr37G9tgeRtuGvtXoPTPkWovTz28_G7d/view?usp=sharing)
 
 ---
 

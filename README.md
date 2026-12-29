@@ -1,4 +1,4 @@
-# Thiết Kế Custom AXI4-Lite Slave IP Thu UART (`uartrx_ip`) Lấy Mẫu 16× & Phát Hiện Lỗi Frame
+# Thiết Kế IP UART-RX (`uartrx_ip`) Lấy Mẫu 16× & Phát Hiện Lỗi Frame
 
 Dự án thiết kế ngoại vi thu UART bất đồng bộ (**`uartrx_ip`**) giao tiếp chuẩn **AXI4-Lite Slave (32-bit)** bằng ngôn ngữ **VHDL**, hỗ trợ **lấy mẫu quá mức 16× (16× Oversampling)**, **đồng bộ 2-FF chống Metastability**, **phát hiện lỗi khung (`FRAME_ERR`)**, và cơ chế xóa cờ **Write-1-to-Clear (W1C)**.
 

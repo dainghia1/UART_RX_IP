@@ -166,7 +166,7 @@ Do bên phát và bên thu sử dụng hai bộ dao động độc lập, bộ t
 
 Gọi $f_{\text{ACLK}}$ là tần số xung nhịp hệ thống cấp cho khối IP và $B$ là tốc độ Baud mục tiêu. Hệ số chia tần nguyên $N_{\text{div}}$ (lưu tại thanh ghi BAUD\_DIV) được xác định theo công thức:
 \begin{equation}
-    N_{\text{div}} = \left\lfloor \frac{f_{\text{ACLK}}}{16 \times B} + 0.5 \right\rfloor
+    N_{\text{div}} = \frac{f_{\text{ACLK}}}{16 \times B}
     \label{eq:baud_div}
 \end{equation}
 
